@@ -2,6 +2,7 @@
 - name: Deploy Homelab Infrastructure
   hosts: local
   gather_facts: yes
+  become: true
 
   vars:
     app_dir: "{{ ansible_facts.env.HOME }}/ansible-lab/deployed-apps"
@@ -49,6 +50,19 @@
         dest: "{{ app_dir }}/monitoring/deco-rate-src"
         version: 819ca53a4b91a18f3b609346711797d2f4c2f5a9
 
+    - name: Ensure ~/secrets exists
+      ansible.builtin.file:
+        path: "{{ ansible_facts.env.HOME }}/secrets"
+        state: directory
+        mode: '0700'
+
+    - name: Create empty homepage.env if missing (Beszel tile stays blank)
+      ansible.builtin.copy:
+        content: "# Add HOMEPAGE_VAR_BESZEL_USER and HOMEPAGE_VAR_BESZEL_PASS here\n"
+        dest: "{{ ansible_facts.env.HOME }}/secrets/homepage.env"
+        force: false
+        mode: '0600'
+
     - name: Deploy apps
       ansible.builtin.include_role:
         name: docker_app
@@ -56,8 +70,9 @@
         app_name: "{{ item.name }}"
         app_config_src: "{{ item.config | default('') }}"
         app_env: "{{ item.env | default('') }}"
+      when: item.needs is not defined or (ansible_facts.env.HOME ~ '/secrets/' ~ item.needs) is file
       loop:
-        - { name: monitoring, config: "monitoring/config/", env: "SECRETS_DIR={{ ansible_facts.env.HOME }}/secrets" }
+        - { name: monitoring, needs: deco-rate.yaml, config: "monitoring/config/", env: "SECRETS_DIR={{ ansible_facts.env.HOME }}/secrets" }
         - { name: homepage, config: "homepage/config/", env: "SECRETS_DIR={{ ansible_facts.env.HOME }}/secrets" }
         # - { name: navidrome }   # parked, add back to start it
         - { name: asterisk, config: "asterisk/config/" }
@@ -68,4 +83,4 @@
         - { name: librespeed }
         - { name: cyberchef }
         - { name: bentopdf }
-        - { name: beszel, env: "SECRETS_DIR={{ ansible_facts.env.HOME }}/secrets" }
+        - { name: beszel, needs: beszel.env, env: "SECRETS_DIR={{ ansible_facts.env.HOME }}/secrets" }
