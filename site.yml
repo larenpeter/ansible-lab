@@ -6,6 +6,7 @@
 
   vars:
     login_home: "{{ lookup('env', 'HOME') }}"
+    login_user: "{{ lookup('env', 'USER') }}"
     app_dir: "{{ login_home }}/ansible-lab/deployed-apps"
 
   tasks:
@@ -63,6 +64,8 @@
         dest: "{{ login_home }}/secrets/homepage.env"
         force: false
         mode: '0600'
+        owner: "{{ login_user }}"
+        group: "{{ login_user }}"
 
     - name: Deploy apps
       ansible.builtin.include_role:
