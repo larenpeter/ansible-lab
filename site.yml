@@ -5,7 +5,8 @@
   become: true
 
   vars:
-    app_dir: "{{ ansible_facts.env.HOME }}/ansible-lab/deployed-apps"
+    login_home: "{{ lookup('env', 'HOME') }}"
+    app_dir: "{{ login_home }}/ansible-lab/deployed-apps"
 
   tasks:
     - name: Install Docker, Compose and git
@@ -52,14 +53,14 @@
 
     - name: Ensure ~/secrets exists
       ansible.builtin.file:
-        path: "{{ ansible_facts.env.HOME }}/secrets"
+        path: "{{ login_home }}/secrets"
         state: directory
         mode: '0700'
 
     - name: Create empty homepage.env if missing (Beszel tile stays blank)
       ansible.builtin.copy:
         content: "# Add HOMEPAGE_VAR_BESZEL_USER and HOMEPAGE_VAR_BESZEL_PASS here\n"
-        dest: "{{ ansible_facts.env.HOME }}/secrets/homepage.env"
+        dest: "{{ login_home }}/secrets/homepage.env"
         force: false
         mode: '0600'
 
@@ -70,10 +71,10 @@
         app_name: "{{ item.name }}"
         app_config_src: "{{ item.config | default('') }}"
         app_env: "{{ item.env | default('') }}"
-      when: item.needs is not defined or (ansible_facts.env.HOME ~ '/secrets/' ~ item.needs) is file
+      when: item.needs is not defined or (login_home ~ '/secrets/' ~ item.needs) is file
       loop:
-        - { name: monitoring, needs: deco-rate.yaml, config: "monitoring/config/", env: "SECRETS_DIR={{ ansible_facts.env.HOME }}/secrets" }
-        - { name: homepage, config: "homepage/config/", env: "SECRETS_DIR={{ ansible_facts.env.HOME }}/secrets" }
+        - { name: monitoring, needs: deco-rate.yaml, config: "monitoring/config/", env: "SECRETS_DIR={{ login_home }}/secrets" }
+        - { name: homepage, config: "homepage/config/", env: "SECRETS_DIR={{ login_home }}/secrets" }
         # - { name: navidrome }   # parked, add back to start it
         - { name: asterisk, config: "asterisk/config/" }
         - { name: minidlna, env: "VBOX_GID={{ vboxsf_group.stdout.split(':')[2] if vboxsf_group.rc == 0 else '0' }}" }
@@ -83,4 +84,4 @@
         - { name: librespeed }
         - { name: cyberchef }
         - { name: bentopdf }
-        - { name: beszel, needs: beszel.env, env: "SECRETS_DIR={{ ansible_facts.env.HOME }}/secrets" }
+        - { name: beszel, needs: beszel.env, env: "SECRETS_DIR={{ login_home }}/secrets" }
