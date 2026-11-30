@@ -21,8 +21,8 @@ fi
 echo "[+] Installing Ansible collections..."
 ansible-galaxy collection install -r requirements.yml
 
-# 4. Run the playbook (sg uses the docker group without needing a re-login)
+# 4. Run the playbook (needs passwordless sudo, see README)
 echo "[+] Executing Ansible deployment playbook..."
-sg docker -c "ansible-playbook -i inventory.ini site.yml --ask-become-pass"
+ansible-playbook -i inventory.ini site.yml
 
 echo "[+] Homelab bootstrap complete!"

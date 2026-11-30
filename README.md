@@ -40,6 +40,26 @@ Ansible playbook and bootstrap script that rebuild a Docker-based homelab VM
 - VirtualBox shared folders `sf_Music`, `sf_Songs`, `sf_Songs1` for MiniDLNA,
   or edit the paths in `files/minidlna-compose.yml`
 
+## Before you run it
+- **Ubuntu 26.04 LTS** (or similar), with a user that has sudo rights.
+- **Passwordless sudo.** Ubuntu 26.04 ships `sudo-rs`, which Ansible can't answer
+  a password prompt for. For a personal lab VM only:
+      echo "$USER ALL=(ALL) NOPASSWD:ALL" | sudo tee /etc/sudoers.d/$USER
+      sudo chmod 440 /etc/sudoers.d/$USER
+  This lets any process running as you become root without a password. Don't do
+  this on a shared or work machine.
+- **Secret files (optional).** Put them in `~/secrets/`. Without them, the matching
+  apps are skipped, not deployed with fake values:
+  - `deco-rate.yaml`: the Deco exporter config (owner TP-Link login). Skips `monitoring`.
+  - `beszel.env`: Beszel agent key and token. Skips `beszel`.
+  - `homepage.env`: created empty automatically. Fill it in for the Beszel tile.
+  Templates are in `secrets.example/`. Copy them, fill them in, then `chmod 600`.
+- **Shared folders (optional).** MiniDLNA and Beets mount `/media/sf_Music`,
+  `/media/sf_Songs` and `/media/sf_Songs1` (VirtualBox shares). Edit those paths in
+  `files/minidlna-compose.yml` and `files/beets-compose.yml` if yours differ.
+- **First run downloads several hundred MB.** On a slow connection the apt step can
+  take 15 to 30 minutes with no output. That's normal.
+
 ## Usage
     git clone https://github.com/larenpeter/ansible-lab.git
     cd ansible-lab

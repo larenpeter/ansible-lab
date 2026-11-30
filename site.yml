@@ -2,9 +2,12 @@
 - name: Deploy Homelab Infrastructure
   hosts: local
   gather_facts: yes
+  become: true
 
   vars:
-    app_dir: "{{ ansible_facts.env.HOME }}/ansible-lab/deployed-apps"
+    login_home: "{{ lookup('env', 'HOME') }}"
+    login_user: "{{ lookup('env', 'USER') }}"
+    app_dir: "{{ login_home }}/ansible-lab/deployed-apps"
 
   tasks:
     - name: Install Docker, Compose and git
@@ -31,6 +34,12 @@
         state: started
         enabled: yes
 
+    - name: Add the login user to the docker group
+      ansible.builtin.user:
+        name: "{{ login_user }}"
+        groups: docker
+        append: true
+
     - name: Look up the vboxsf group id
       ansible.builtin.command: getent group vboxsf
       register: vboxsf_group
@@ -49,6 +58,21 @@
         dest: "{{ app_dir }}/monitoring/deco-rate-src"
         version: 819ca53a4b91a18f3b609346711797d2f4c2f5a9
 
+    - name: Ensure ~/secrets exists
+      ansible.builtin.file:
+        path: "{{ login_home }}/secrets"
+        state: directory
+        mode: '0700'
+
+    - name: Create empty homepage.env if missing (Beszel tile stays blank)
+      ansible.builtin.copy:
+        content: "# Add HOMEPAGE_VAR_BESZEL_USER and HOMEPAGE_VAR_BESZEL_PASS here\n"
+        dest: "{{ login_home }}/secrets/homepage.env"
+        force: false
+        mode: '0600'
+        owner: "{{ login_user }}"
+        group: "{{ login_user }}"
+
     - name: Deploy apps
       ansible.builtin.include_role:
         name: docker_app
@@ -56,11 +80,14 @@
         app_name: "{{ item.name }}"
         app_config_src: "{{ item.config | default('') }}"
         app_env: "{{ item.env | default('') }}"
+      when: >-
+        (item.needs is not defined or (login_home ~ '/secrets/' ~ item.needs) is file) and
+        (item.needs_path is not defined or (playbook_dir ~ '/' ~ item.needs_path) is file)
       loop:
-        - { name: monitoring, config: "monitoring/config/", env: "SECRETS_DIR={{ ansible_facts.env.HOME }}/secrets" }
-        - { name: homepage, config: "homepage/config/", env: "SECRETS_DIR={{ ansible_facts.env.HOME }}/secrets" }
+        - { name: monitoring, needs: deco-rate.yaml, config: "monitoring/config/", env: "SECRETS_DIR={{ login_home }}/secrets" }
+        - { name: homepage, config: "homepage/config/", env: "SECRETS_DIR={{ login_home }}/secrets" }
         # - { name: navidrome }   # parked, add back to start it
-        - { name: asterisk, config: "asterisk/config/" }
+        - { name: asterisk, config: "asterisk/config/", needs_path: "asterisk/config/pjsip.conf" }
         - { name: minidlna, env: "VBOX_GID={{ vboxsf_group.stdout.split(':')[2] if vboxsf_group.rc == 0 else '0' }}" }
         - { name: dozzle }
         - { name: watchtower }
@@ -68,4 +95,4 @@
         - { name: librespeed }
         - { name: cyberchef }
         - { name: bentopdf }
-        - { name: beszel, env: "SECRETS_DIR={{ ansible_facts.env.HOME }}/secrets" }
+        - { name: beszel, needs: beszel.env, env: "SECRETS_DIR={{ login_home }}/secrets" }
