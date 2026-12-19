@@ -68,15 +68,15 @@
           refreshInterval: 30000
           metrics:
             - label: 5 GHz
-              query: min(deco_node_signal_5g)
+              query: max(deco_node_signal_5g)
               format:
                 type: number
-                suffix: " dBm"
+                suffix: "/3"
             - label: 2.4 GHz
-              query: min(deco_node_signal_2g)
+              query: max(deco_node_signal_2g)
               format:
                 type: number
-                suffix: " dBm"
+                suffix: "/3"
             - label: Poll
               query: deco_poll_duration_seconds
               format:
@@ -129,7 +129,6 @@
           url: http://beszel:8090
           username: "{{HOMEPAGE_VAR_BESZEL_USER}}"
           password: "{{HOMEPAGE_VAR_BESZEL_PASS}}"
-          systemId: ubuntu-vm
           version: 2
     - Watchtower:
         icon: watchtower.png
@@ -171,3 +170,19 @@
         server: my-docker
         container: bentopdf
         ping: http://host.docker.internal:8085
+
+- Notifications:
+    - ntfy:
+        icon: ntfy.png
+        href: http://100.73.6.65:8095
+        description: Push notifications
+        widget:
+          type: customapi
+          url: http://100.73.6.65:8095/v1/stats
+          mappings:
+            - field: messages
+              label: Messages
+              format: number
+            - field: messages_rate
+              label: Messages/s
+              format: number

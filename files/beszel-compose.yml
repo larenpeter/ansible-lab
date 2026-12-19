@@ -7,7 +7,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:8090:8090"
+      - "8090:8090"
     volumes:
       - ~/beszel/data:/beszel_data
     restart: unless-stopped
