@@ -288,8 +288,8 @@
               label: WD 1TB HDD
               format: number
               suffix: " °C"
-            - field: hdd_space
-              label: Backup
+            - field: hdd_status
+              label: HDD State
     - Dozzle:
         icon: dozzle.png
         href: http://127.0.0.1:8081
