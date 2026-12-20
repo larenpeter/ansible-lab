@@ -5,3 +5,11 @@ scrape_configs:
   - job_name: deco
     static_configs:
       - targets: ['deco-rate:9550']
+
+  - job_name: "arr-stack"
+    scrape_interval: 60s
+    static_configs:
+      - targets:
+          - "exportarr-radarr:9707"
+          - "exportarr-sonarr:9707"
+          - "exportarr-prowlarr:9707"
