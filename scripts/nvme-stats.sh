@@ -62,13 +62,27 @@ if mountpoint -q /mnt/storage; then
 HDD_SPACE=$(df -BG /mnt/storage | awk 'NR==2 {gsub(/G/,"",$3); print $3 "/" $2}')
 fi
 
+HDD_STATUS="OFF"
+if [ "${HDD_HEALTH:-Offline}" = "PASSED" ]; then
+  if [ "${HDD_POWER:-ACTIVE}" = "STANDBY" ]; then
+    HDD_STATUS="OK (SBY)"
+  else
+    HDD_STATUS="OK"
+  fi
+elif [ "${HDD_HEALTH:-Offline}" = "STANDBY" ]; then
+  HDD_STATUS="SBY"
+elif [ "${HDD_HEALTH:-Offline}" != "Offline" ]; then
+  HDD_STATUS="WARN"
+fi
+
 cat <<JSON > "$TMP"
 {
 "onboard_temp": $ONBOARD_TEMP,
 "onboard_space": "$ONBOARD_SPACE",
 "hdd_temp": $HDD_TEMP,
 "hdd_space": "$HDD_SPACE",
-"hdd_health": "$HDD_HEALTH"
+"hdd_health": "$HDD_HEALTH",
+  "hdd_status": "$HDD_STATUS"
 }
 JSON
 mv "$TMP" "$OUT"
