@@ -3,8 +3,29 @@ services:
     image: ghcr.io/gethomepage/homepage:latest
     container_name: homepage
     restart: unless-stopped
+    env_file:
+      - /home/homelab/secrets/homepage.env
+    environment:
+      - HOMEPAGE_ALLOWED_HOSTS=192.168.68.56:3000,100.73.6.65:3000,localhost:3000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:3000:3000"
+      - "192.168.68.56:3000:3000"
+      - "100.73.6.65:3000:3000"
     volumes:
       - ./config:/app/config
+      - ./public-metrics:/app/public/metrics:ro
+      - ./public-metrics/nvme.png:/app/public/icons/nvme.png:ro
+      - /mnt/storage:/mnt/storage:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - default
+      - adguard_default
+
+networks:
+  default:
+    name: homelab
+    external: true
+  adguard_default:
+    external: true

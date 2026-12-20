@@ -16,3 +16,14 @@
       dateStyle: short
       timeStyle: short
       hourCycle: h23
+
+- resources:
+    cpu: true
+    memory: true
+    disk:
+      - /
+      - /mnt/storage
+    cputemp: true
+    uptime: true
+    units: metric
+    refresh: 3000

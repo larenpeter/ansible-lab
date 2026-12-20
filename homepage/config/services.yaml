@@ -1,6 +1,6 @@
 - Network:
     - Deco X50:
-        icon: tp-link.png
+        icon: si-tplink-#4ACBD6
         href: http://192.168.68.1
         description: TP-Link Deco X50 mesh
         widget:
@@ -32,7 +32,7 @@
                   maximumFractionDigits: 0
 
     - Deco Traffic:
-        icon: tp-link.png
+        icon: si-tplink-#4ACBD6
         href: http://192.168.68.1
         description: Live mesh traffic and status
         widget:
@@ -85,8 +85,42 @@
                 options:
                   maximumFractionDigits: 1
 
+    - Deco Peak Load:
+        icon: mdi-speedometer
+        description: Highest client throughput & uptime
+        widget:
+          type: prometheusmetric
+          url: http://prometheus:9090
+          refreshInterval: 30000
+          metrics:
+            - label: Peak Down
+              query: max(deco_client_rx_bytes_per_second)
+              format:
+                type: byterate
+            - label: Peak Up
+              query: max(deco_client_tx_bytes_per_second)
+              format:
+                type: byterate
+            - label: Active
+              query: count(deco_client_rx_bytes_per_second > 10240) or vector(0)
+              format:
+                type: number
+
+    - AdGuard Home:
+        icon: adguard-home.png
+        href: http://100.73.6.65:3080
+        description: Network-wide DNS & ad blocker
+        server: my-docker
+        container: adguardhome
+        ping: http://adguardhome:80
+        widget:
+          type: adguard
+          url: http://adguardhome:80
+          username: "{{HOMEPAGE_VAR_ADGUARD_USER}}"
+          password: "{{HOMEPAGE_VAR_ADGUARD_PASS}}"
+
     - Prometheus:
-        icon: prometheus.png
+        icon: mdi-chart-line
         description: Metrics store
         server: my-docker
         container: prometheus
@@ -94,6 +128,134 @@
           type: prometheus
           url: http://prometheus:9090
 - Media & Services:
+    - Immich:
+        icon: immich.png
+        href: http://100.73.6.65:2283
+        description: Family photo & video backup
+        server: my-docker
+        container: immich_server
+        ping: http://192.168.68.56:2283
+        widget:
+          type: immich
+          url: http://192.168.68.56:2283
+          key: "{{HOMEPAGE_VAR_IMMICH_KEY}}"
+          version: 2
+
+    - Jellyfin:
+        icon: jellyfin.png
+        href: http://192.168.68.56:8096
+        description: Movies & TV streaming (Quick Sync)
+        server: my-docker
+        container: jellyfin
+        ping: http://192.168.68.56:8096
+        widget:
+          type: jellyfin
+          url: http://192.168.68.56:8096
+          key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+          enableBlocks: true
+          enableNowPlaying: true
+          version: 2
+
+    - Seerr:
+        icon: jellyseerr.png
+        href: http://100.73.6.65:5055
+        description: On-demand movie & TV requests
+        server: my-docker
+        container: seerr
+        ping: http://100.73.6.65:5055
+
+    - Radarr:
+        icon: radarr.png
+        href: http://100.73.6.65:7878
+        description: Movie collection manager
+        server: my-docker
+        container: radarr
+        widget:
+          type: radarr
+          url: http://radarr:7878
+          key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
+          fields: ["wanted", "queued", "movies"]
+    - Bazarr:
+        icon: bazarr.png
+        href: http://100.73.6.65:6767
+        description: Automated subtitle manager
+        server: my-docker
+        container: bazarr
+        widget:
+          type: bazarr
+          url: http://bazarr:6767
+          key: "{{HOMEPAGE_VAR_BAZARR_KEY}}"
+          fields: ["missingEpisodes", "missingMovies"]
+    - Cleanuparr:
+        icon: mdi-broom
+        href: http://100.73.6.65:11011
+        description: Automated queue & malware cleaner
+        server: my-docker
+        container: cleanuparr
+    - Sonarr:
+        icon: sonarr.png
+        href: http://100.73.6.65:8989
+        description: TV series collection manager
+        server: my-docker
+        container: sonarr
+        widget:
+          type: sonarr
+          url: http://sonarr:8989
+          key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+          fields: ["wanted", "queued", "series"]
+    - Prowlarr:
+        icon: prowlarr.png
+        href: http://100.73.6.65:9696
+        description: Indexer manager for Radarr & Sonarr
+        server: my-docker
+        container: prowlarr
+        widget:
+          type: prowlarr
+          url: http://prowlarr:9696
+          key: "{{HOMEPAGE_VAR_PROWLARR_KEY}}"
+          fields: ["numberOfGrabs", "numberOfQueries", "numberOfFailGrabs", "numberOfFailQueries"]
+    - qBittorrent:
+        icon: qbittorrent.png
+        href: http://100.73.6.65:8088
+        description: Download client
+        server: my-docker
+        container: qbittorrent
+        widget:
+          type: qbittorrent
+          url: http://qbittorrent:8088
+          username: "{{HOMEPAGE_VAR_QBIT_USER}}"
+          password: "{{HOMEPAGE_VAR_QBIT_PASS}}"
+          fields: ["leech", "download", "seed", "upload"]
+    - Media Telemetry:
+        icon: mdi-chart-box-outline
+        description: Prometheus *arr storage, indexers & health
+        widget:
+          type: prometheusmetric
+          url: http://prometheus:9090
+          refreshInterval: 60000
+          metrics:
+            - label: Library Size
+              query: (sum(radarr_movie_filesize_total) + sum(sonarr_series_filesize_bytes)) / 1024 / 1024 / 1024
+              format:
+                type: number
+                suffix: " GB"
+                options:
+                  maximumFractionDigits: 1
+            - label: Indexers
+              query: sum(prowlarr_indexer_enabled_total)
+              format:
+                type: number
+            - label: Indexer Ping
+              query: avg(prowlarr_indexer_average_response_time_ms)
+              format:
+                type: number
+                suffix: " ms"
+                options:
+                  maximumFractionDigits: 0
+            - label: Health Issues
+              query: sum(radarr_system_health_issues) + sum(sonarr_system_health_issues) + sum(prowlarr_system_health_issues)
+              format:
+                type: number
     - MiniDLNA:
         icon: mdi-speaker-wireless
         href: http://127.0.0.1:8200
@@ -104,13 +266,30 @@
         icon: navidrome.png
         href: http://localhost:4533
         description: Music streaming server (parked)
-    - Asterisk:
-        icon: asterisk.png
-        description: VoIP PBX (6001/6002, *43 Echo, 7000 Clock, 9700 VM)
-        server: my-docker
-        container: asterisk
 
 - Operations:
+    - NVMe Storage:
+        icon: /icons/nvme.png
+        description: Onboard 512GB & USB 256GB XPG temps & space
+        widget:
+          type: customapi
+          url: http://localhost:3000/metrics/nvme-stats.json
+          refreshInterval: 30000
+          mappings:
+            - field: onboard_temp
+              label: Onboard
+              format: number
+              suffix: " °C"
+              options:
+                maximumFractionDigits: 1
+            - field: onboard_space
+              label: Main Disk
+            - field: usb_temp
+              label: USB XPG
+              format: number
+              suffix: " °C"
+            - field: usb_space
+              label: Backup
     - Dozzle:
         icon: dozzle.png
         href: http://127.0.0.1:8081
@@ -170,19 +349,25 @@
         server: my-docker
         container: bentopdf
         ping: http://host.docker.internal:8085
-
-- Notifications:
-    - ntfy:
-        icon: ntfy.png
-        href: http://100.73.6.65:8095
-        description: Push notifications
+    - FamHome:
+        icon: mdi-home-heart
+        href: https://optiplex-3050.tail2e7eaa.ts.net
+        description: Shared Household & Planner
+        server: my-docker
+        container: famhome-famhome-1
+        ping: http://famhome:3000
         widget:
           type: customapi
-          url: http://100.73.6.65:8095/v1/stats
+          url: http://famhome:3000/healthz
+          refreshInterval: 30000
           mappings:
-            - field: messages
-              label: Messages
+            - field: status
+              label: Status
+            - field: db_kb
+              label: DB Size
               format: number
-            - field: messages_rate
-              label: Messages/s
+              suffix: " KB"
+            - field: uptime_h
+              label: Uptime
               format: number
+              suffix: "h"
