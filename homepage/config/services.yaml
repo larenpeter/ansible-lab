@@ -270,7 +270,7 @@
 - Operations:
     - NVMe Storage:
         icon: /icons/nvme.png
-        description: Onboard 512GB & USB 256GB XPG temps & space
+        description: Onboard 512GB NVMe & 1TB WD HDD (/mnt/storage) temps & space
         widget:
           type: customapi
           url: http://localhost:3000/metrics/nvme-stats.json
@@ -284,11 +284,11 @@
                 maximumFractionDigits: 1
             - field: onboard_space
               label: Main Disk
-            - field: usb_temp
-              label: USB XPG
+            - field: hdd_temp
+              label: WD 1TB HDD
               format: number
               suffix: " °C"
-            - field: usb_space
+            - field: hdd_space
               label: Backup
     - Dozzle:
         icon: dozzle.png
