@@ -16,7 +16,7 @@ services:
       - /media/sf_Music:/media/music:ro
       - /media/sf_Songs:/media/songs:ro
       - /media/sf_Songs1:/media/songs1:ro
-      - minidlna_data:/data
+      - minidlna_data:/minidlna/cache
 
 volumes:
   minidlna_data:
