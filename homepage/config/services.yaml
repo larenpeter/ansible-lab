@@ -264,8 +264,12 @@
         container: minidlna
     - Navidrome:
         icon: navidrome.png
-        href: http://localhost:4533
-        description: Music streaming server (parked)
+        href: http://192.168.68.56:4533
+        description: Music streaming server
+        server: my-docker
+        container: navidrome
+        siteMonitor: http://127.0.0.1:4533/ping
+        statusStyle: dot
 
 - Operations:
     - NVMe Storage:
