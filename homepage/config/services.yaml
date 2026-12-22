@@ -268,7 +268,7 @@
         description: Music streaming server
         server: my-docker
         container: navidrome
-        siteMonitor: http://127.0.0.1:4533/ping
+        siteMonitor: http://192.168.68.56:4533/ping
         statusStyle: dot
 
 - Operations:
