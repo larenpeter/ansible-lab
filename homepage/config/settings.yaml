@@ -11,6 +11,8 @@ hideVersion: true
 fullWidth: true
 
 layout:
+  Home:
+    style: column
   Network:
     style: row
     columns: 4

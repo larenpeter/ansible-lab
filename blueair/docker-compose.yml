@@ -1,0 +1,12 @@
+services:
+  blueair:
+    image: python:3.13-slim
+    container_name: blueair
+    command: sh -c "pip install --no-cache-dir blueair-api && python -u /app/app.py"
+    volumes:
+      - ./app.py:/app/app.py:ro
+    env_file: .env
+    ports:
+      - "8765:8000"
+    mem_limit: 128m
+    restart: unless-stopped

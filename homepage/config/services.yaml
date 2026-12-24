@@ -1,3 +1,45 @@
+- Home:
+    - FamHome:
+        icon: mdi-home-heart
+        href: https://optiplex-3050.tail2e7eaa.ts.net
+        description: Shared Household & Planner
+        server: my-docker
+        container: famhome-famhome-1
+        ping: http://famhome:3000
+        widget:
+          type: customapi
+          url: http://famhome:3000/healthz
+          refreshInterval: 30000
+          mappings:
+            - field: status
+              label: Status
+            - field: db_kb
+              label: DB Size
+              format: number
+              suffix: " KB"
+            - field: uptime_h
+              label: Uptime
+              format: number
+              suffix: "h"
+
+    - Blueair:
+        icon: mdi-air-purifier
+        description: DustMagnet air purifier
+        widget:
+          type: customapi
+          url: http://192.168.68.56:8765
+          refreshInterval: 60000
+          mappings:
+            - field: pm25
+              label: PM2.5
+            - field: fan
+              label: Fan
+            - field: mode
+              label: Mode
+            - field: filter
+              label: Filter used
+              format: percent
+
 - Network:
     - Deco X50:
         icon: si-tplink-#4ACBD6
@@ -353,25 +395,3 @@
         server: my-docker
         container: bentopdf
         ping: http://host.docker.internal:8085
-    - FamHome:
-        icon: mdi-home-heart
-        href: https://optiplex-3050.tail2e7eaa.ts.net
-        description: Shared Household & Planner
-        server: my-docker
-        container: famhome-famhome-1
-        ping: http://famhome:3000
-        widget:
-          type: customapi
-          url: http://famhome:3000/healthz
-          refreshInterval: 30000
-          mappings:
-            - field: status
-              label: Status
-            - field: db_kb
-              label: DB Size
-              format: number
-              suffix: " KB"
-            - field: uptime_h
-              label: Uptime
-              format: number
-              suffix: "h"
